@@ -14,7 +14,8 @@ public class RealWeatherToVFX : MonoBehaviour
     [SerializeField] private VisualEffect snowVFX;      // VfxSneeuw
     [SerializeField] private VisualEffect lightningVFX; // VfxLighning
     [SerializeField] private VisualEffect rainVFX;      // VfxRegen
-    [SerializeField] private VisualEffect hailVFX;      // VfxHagel (VfxHagel_2 left untouched)
+    [SerializeField] private VisualEffect hailVFX;      // VfxHagel
+    [SerializeField] private VisualEffect hail2VFX;     // VfxHagel_2
 
     [Header("Sun / Lighting")]
     [SerializeField] private Light directionalLight;
@@ -282,7 +283,6 @@ public class RealWeatherToVFX : MonoBehaviour
         DateTime utcNow = DateTime.UtcNow;
         if (overrideWeather && overrideTimeOfDay)
         {
-            // Convert local/chosen solar hour into UTC using longitude (~15 deg per hour)
             double localOffsetHours = longitude / 15.0;
             double utcHour = testHourOfDay - localOffsetHours;
             utcNow = DateTime.UtcNow.Date.AddHours(utcHour);
@@ -290,7 +290,6 @@ public class RealWeatherToVFX : MonoBehaviour
 
         CalculateSunAngles(latitude, longitude, utcNow, out float elevationDeg, out float azimuthDeg);
 
-        // Directional light points along +Z, so shine from (azimuth, elevation) toward (azimuth + 180)
         float pitch = elevationDeg >= 0f ? elevationDeg : nightLightPitch;
         float yaw = azimuthDeg + 180f;
 
@@ -305,7 +304,6 @@ public class RealWeatherToVFX : MonoBehaviour
         LogInfo($"Sun position -> Elevation: {elevationDeg:F1} deg, Azimuth: {azimuthDeg:F1} deg | Light Euler: ({pitch:F1}, {yaw:F1}, 0.0)");
     }
 
-    // Solar position approximation (NOAA-style) for elevation (deg above horizon) and azimuth (deg clockwise from North)
     private static void CalculateSunAngles(double latDeg, double lonDeg, DateTime utcTime, out float elevationDeg, out float azimuthDeg)
     {
         int dayOfYear = utcTime.DayOfYear;
@@ -413,6 +411,7 @@ public class RealWeatherToVFX : MonoBehaviour
         SetVFXActive("Lightning", lightningVFX, hasLightning);
         SetVFXActive("Rain", rainVFX, hasRain);
         SetVFXActive("Hail", hailVFX, hasHail);
+        SetVFXActive("Hail 2", hail2VFX, hasHail);
 
         // windSpeedKPH -> m/s (divide by 3.6) and windDirDEG -> X and Z world axes
         float windSpeedMs = windSpeedKPH / 3.6f;
@@ -429,10 +428,12 @@ public class RealWeatherToVFX : MonoBehaviour
         ApplySpawnRate("Rain", rainVFX, rainAmountProperty, rainRate);
         ApplySpawnRate("Snow", snowVFX, snowAmountProperty, snowRate);
         ApplySpawnRate("Hail", hailVFX, rainAmountProperty, hailRate);
+        ApplySpawnRate("Hail 2", hail2VFX, rainAmountProperty, hailRate);
 
         ApplyWindAxes("Snow", snowVFX, windX, windZ);
         ApplyWindAxes("Rain", rainVFX, windX, windZ);
         ApplyWindAxes("Hail", hailVFX, windX, windZ);
+        ApplyWindAxes("Hail 2", hail2VFX, windX, windZ);
     }
 
     private void SetVFXActive(string label, VisualEffect vfx, bool active)

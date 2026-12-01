@@ -4880,7 +4880,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 975666104}
+    m_TransformParent: {fileID: 2013063102}
     m_Modifications:
     - target: {fileID: 1396488194800002859, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
       propertyPath: m_Name
@@ -4952,11 +4952,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3822495158091879744, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3822495158091879744, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3822495158091879744, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4964,7 +4964,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3822495158091879744, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -8.45
+      value: 1.5500002
       objectReference: {fileID: 0}
     - target: {fileID: 3822495158091879744, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5006,6 +5006,11 @@ PrefabInstance:
 --- !u!4 &606318868 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3822495158091879744, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
+  m_PrefabInstance: {fileID: 606318867}
+  m_PrefabAsset: {fileID: 0}
+--- !u!2083052967 &606318870 stripped
+VisualEffect:
+  m_CorrespondingSourceObject: {fileID: 2043467451312835470, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
   m_PrefabInstance: {fileID: 606318867}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &610590590
@@ -8224,10 +8229,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 3822495158091879744, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 606318868}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f7932da7f0b1fef4598400c4ec162256, type: 3}
 --- !u!4 &975666104 stripped
@@ -15276,7 +15278,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1035790433963668018, guid: 085ce58b196caa446a8545c9dd388793, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.008729263
+      value: -0.007334243
       objectReference: {fileID: 0}
     - target: {fileID: 1897108578803551515, guid: 085ce58b196caa446a8545c9dd388793, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
@@ -15722,6 +15724,7 @@ MonoBehaviour:
   lightningVFX: {fileID: 811652593}
   rainVFX: {fileID: 6266894386485187866}
   hailVFX: {fileID: 975666106}
+  hail2VFX: {fileID: 606318870}
   directionalLight: {fileID: 1815318736}
   updateSunRotation: 1
   nightLightPitch: -10
@@ -19738,6 +19741,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6593559562621932798, guid: cc101ca313f366f4fbeea4a63ef30e8c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 975666104}
+    - targetCorrespondingSourceObject: {fileID: 6593559562621932798, guid: cc101ca313f366f4fbeea4a63ef30e8c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 606318868}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 5957653562880475084, guid: cc101ca313f366f4fbeea4a63ef30e8c, type: 3}
       insertIndex: -1
