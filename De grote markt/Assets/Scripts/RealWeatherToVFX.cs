@@ -16,6 +16,15 @@ public class RealWeatherToVFX : MonoBehaviour
     [SerializeField] private VisualEffect rainVFX;      // VfxRegen
     [SerializeField] private VisualEffect hailVFX;      // VfxHagel (VfxHagel_2 left untouched)
 
+    [Header("Sun / Lighting")]
+    [SerializeField] private Light directionalLight;
+    [Tooltip("Updates the Directional Light rotation using current time and location")]
+    [SerializeField] private bool updateSunRotation = true;
+    [Tooltip("Optional minimum pitch angle when sun is below horizon (e.g. -10 for night)")]
+    [SerializeField] private float nightLightPitch = -10f;
+    [Tooltip("Smoothly interpolate light rotation instead of snapping")]
+    [SerializeField] private float sunRotationSmoothSpeed = 5f;
+
     [Header("Optional VFX Property Names")]
     [SerializeField] private string rainAmountProperty = "RainAmount 2";
     [SerializeField] private string snowAmountProperty = "SnowAmount";
@@ -44,10 +53,31 @@ public class RealWeatherToVFX : MonoBehaviour
     [SerializeField] private float testSnowCM = 1.5f;
     [SerializeField] private float testWindSpeedKPH = 25f;
     [SerializeField] private float testWindDirDEG = 90f;
+    [SerializeField] private bool overrideTimeOfDay = false;
+    [Range(0f, 24f)]
+    [SerializeField] private float testHourOfDay = 14f;
 
     [Header("Debugging")]
     [SerializeField] private bool enableDebugLogs = true;
     [SerializeField] private bool logRawJson = false;
+
+    private Quaternion targetSunRotation;
+    private bool hasTargetSunRotation;
+
+    private void Awake()
+    {
+        if (directionalLight == null)
+        {
+            foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (l.type == LightType.Directional)
+                {
+                    directionalLight = l;
+                    break;
+                }
+            }
+        }
+    }
 
     private void LogInfo(string message)
     {
@@ -67,6 +97,8 @@ public class RealWeatherToVFX : MonoBehaviour
 
     private void OnEnable()
     {
+        UpdateSunDirection(snapImmediate: true);
+
         if (overrideWeather)
         {
             LogInfo("Override Weather is ENABLED on enable. Applying test values immediately.");
@@ -82,17 +114,44 @@ public class RealWeatherToVFX : MonoBehaviour
         LogInfo("Weather poll loop stopped (component disabled).");
     }
 
+    private void Update()
+    {
+        if (!updateSunRotation || directionalLight == null || !hasTargetSunRotation)
+        {
+            return;
+        }
+
+        if (sunRotationSmoothSpeed <= 0f)
+        {
+            directionalLight.transform.rotation = targetSunRotation;
+        }
+        else
+        {
+            directionalLight.transform.rotation = Quaternion.Slerp(
+                directionalLight.transform.rotation,
+                targetSunRotation,
+                Time.deltaTime * sunRotationSmoothSpeed
+            );
+        }
+    }
+
     private void OnValidate()
     {
-        if (overrideWeather && Application.isPlaying)
+        if (Application.isPlaying)
         {
-            ApplyOverrideWeather();
+            UpdateSunDirection(snapImmediate: true);
+            if (overrideWeather)
+            {
+                ApplyOverrideWeather();
+            }
         }
     }
 
     [ContextMenu("Apply Test Override Now")]
     public void ApplyOverrideWeather()
     {
+        UpdateSunDirection(snapImmediate: true);
+
         string code =
             (testLightning ? "T" : "") +
             (testHail ? "H" : "") +
@@ -119,6 +178,8 @@ public class RealWeatherToVFX : MonoBehaviour
     {
         while (true)
         {
+            UpdateSunDirection(snapImmediate: false);
+
             if (overrideWeather)
             {
                 LogInfo("Override Weather is active; skipping live Xweather fetch and applying test values.");
@@ -137,6 +198,8 @@ public class RealWeatherToVFX : MonoBehaviour
 
     public IEnumerator FetchAndApplyWeather()
     {
+        UpdateSunDirection(snapImmediate: false);
+
         if (overrideWeather)
         {
             ApplyOverrideWeather();
@@ -201,6 +264,105 @@ public class RealWeatherToVFX : MonoBehaviour
             LogInfo($"Parsed Xweather response successfully (entries: {response.response.Length}).");
             ApplyWeather(response.response[0]);
         }
+    }
+
+    private void UpdateSunDirection(bool snapImmediate)
+    {
+        if (!updateSunRotation)
+        {
+            return;
+        }
+
+        if (directionalLight == null)
+        {
+            LogWarn("Directional Light slot is not assigned.");
+            return;
+        }
+
+        DateTime utcNow = DateTime.UtcNow;
+        if (overrideWeather && overrideTimeOfDay)
+        {
+            // Convert local/chosen solar hour into UTC using longitude (~15 deg per hour)
+            double localOffsetHours = longitude / 15.0;
+            double utcHour = testHourOfDay - localOffsetHours;
+            utcNow = DateTime.UtcNow.Date.AddHours(utcHour);
+        }
+
+        CalculateSunAngles(latitude, longitude, utcNow, out float elevationDeg, out float azimuthDeg);
+
+        // Directional light points along +Z, so shine from (azimuth, elevation) toward (azimuth + 180)
+        float pitch = elevationDeg >= 0f ? elevationDeg : nightLightPitch;
+        float yaw = azimuthDeg + 180f;
+
+        targetSunRotation = Quaternion.Euler(pitch, yaw, 0f);
+        hasTargetSunRotation = true;
+
+        if (snapImmediate)
+        {
+            directionalLight.transform.rotation = targetSunRotation;
+        }
+
+        LogInfo($"Sun position -> Elevation: {elevationDeg:F1} deg, Azimuth: {azimuthDeg:F1} deg | Light Euler: ({pitch:F1}, {yaw:F1}, 0.0)");
+    }
+
+    // Solar position approximation (NOAA-style) for elevation (deg above horizon) and azimuth (deg clockwise from North)
+    private static void CalculateSunAngles(double latDeg, double lonDeg, DateTime utcTime, out float elevationDeg, out float azimuthDeg)
+    {
+        int dayOfYear = utcTime.DayOfYear;
+        double utcHours = utcTime.Hour + utcTime.Minute / 60.0 + utcTime.Second / 3600.0;
+
+        double gamma = (2.0 * Math.PI / 365.0) * (dayOfYear - 1 + (utcHours - 12.0) / 24.0);
+
+        double eqTime = 229.18 * (
+            0.000075 +
+            0.001868 * Math.Cos(gamma) -
+            0.032077 * Math.Sin(gamma) -
+            0.014615 * Math.Cos(2.0 * gamma) -
+            0.040849 * Math.Sin(2.0 * gamma)
+        );
+
+        double decl =
+            0.006918 -
+            0.399912 * Math.Cos(gamma) +
+            0.070257 * Math.Sin(gamma) -
+            0.006758 * Math.Cos(2.0 * gamma) +
+            0.000907 * Math.Sin(2.0 * gamma) -
+            0.002697 * Math.Cos(3.0 * gamma) +
+            0.00148 * Math.Sin(3.0 * gamma);
+
+        double timeOffset = eqTime + 4.0 * lonDeg;
+        double tst = (utcHours * 60.0 + timeOffset) % 1440.0;
+        if (tst < 0.0)
+        {
+            tst += 1440.0;
+        }
+
+        double haDeg = tst / 4.0 < 0.0 ? tst / 4.0 + 180.0 : tst / 4.0 - 180.0;
+        double haRad = haDeg * Math.PI / 180.0;
+        double latRad = latDeg * Math.PI / 180.0;
+
+        double cosZenith =
+            Math.Sin(latRad) * Math.Sin(decl) +
+            Math.Cos(latRad) * Math.Cos(decl) * Math.Cos(haRad);
+        cosZenith = Math.Max(-1.0, Math.Min(1.0, cosZenith));
+
+        double zenithRad = Math.Acos(cosZenith);
+        elevationDeg = (float)(90.0 - zenithRad * 180.0 / Math.PI);
+
+        double sinZenith = Math.Sin(zenithRad);
+        double azRad = 0.0;
+        if (Math.Abs(sinZenith) > 1e-6)
+        {
+            double cosAz = (Math.Sin(latRad) * cosZenith - Math.Sin(decl)) / (Math.Cos(latRad) * sinZenith);
+            cosAz = Math.Max(-1.0, Math.Min(1.0, cosAz));
+            azRad = Math.Acos(cosAz);
+            if (haDeg > 0.0)
+            {
+                azRad = 2.0 * Math.PI - azRad;
+            }
+        }
+
+        azimuthDeg = (float)(azRad * 180.0 / Math.PI);
     }
 
     private void ApplyWeather(ConditionEntry entry)
