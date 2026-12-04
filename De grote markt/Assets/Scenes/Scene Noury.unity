@@ -318,15 +318,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a3fe115e5f1b47743ba0b664225e012f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 21.946705
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a3fe115e5f1b47743ba0b664225e012f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.8591899
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a3fe115e5f1b47743ba0b664225e012f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 12.719367
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a3fe115e5f1b47743ba0b664225e012f, type: 3}
       propertyPath: m_LocalRotation.w
@@ -356,6 +356,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1524081344107026597, guid: a3fe115e5f1b47743ba0b664225e012f, type: 3}
+      propertyPath: 'm_Materials.Array.data[7]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e84ad4e96d2ec2419249f84503faec6, type: 2}
     - target: {fileID: 919132149155446097, guid: a3fe115e5f1b47743ba0b664225e012f, type: 3}
       propertyPath: m_Name
       value: Mc
