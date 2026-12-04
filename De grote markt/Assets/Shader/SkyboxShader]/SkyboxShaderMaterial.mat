@@ -25,13 +25,13 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _HorizonExponent: 0.958
+    - _HorizonExponent: 2
     - _StarIntensity: 1.2
-    - _SunHaloIntensity: 0.35
-    - _SunHaloSharpness: 110.7
-    - _SunOrbitYaw: 214
+    - _SunHaloIntensity: 5
+    - _SunHaloSharpness: 80
+    - _SunOrbitYaw: 285
     - _SunSize: 0.0921
-    - _TimeOfDay: 0.441
+    - _TimeOfDay: 0.579
     m_Colors:
     - _DayGroundColor: {r: 0.17999998, g: 0.21999997, b: 0.27999997, a: 1}
     - _DayHorizonColor: {r: 0.56, g: 0.8, b: 0.97999996, a: 1}

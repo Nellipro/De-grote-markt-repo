@@ -12,9 +12,10 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _USEOBJECTSPACEDIR_ON
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -71,24 +72,43 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1
+    - _HorizonExponent: 0.65
     - _Intensity: 1
     - _Metallic: 0
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
+    - _RenderAtFarPlane: 1
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
+    - _StarIntensity: 1.4
+    - _SunHaloIntensity: 1.5
+    - _SunHaloSharpness: 24
+    - _SunOrbitYaw: 170
+    - _SunSize: 0.06
+    - _TimeOfDay: 0.42
     - _UVSec: 0
     - _UpVectorPitch: 0
     - _UpVectorYaw: 0
+    - _UseObjectSpaceDir: 1
     - _ZWrite: 1
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Color1: {r: 0.6039216, g: 0.80784315, b: 1, a: 0}
     - _Color2: {r: 0.92156863, g: 0.9843137, b: 1, a: 0}
     - _Color3: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 0}
+    - _DayGroundColor: {r: 0.17999998, g: 0.21999997, b: 0.27999997, a: 1}
+    - _DayHorizonColor: {r: 0.56, g: 0.8, b: 0.97999996, a: 1}
+    - _DayZenithColor: {r: 0.11999995, g: 0.39999998, b: 0.85, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _NightGroundColor: {r: 0.01, g: 0.01, b: 0.02, a: 1}
+    - _NightHorizonColor: {r: 0.03, g: 0.049999982, b: 0.11999995, a: 1}
+    - _NightZenithColor: {r: 0.01, g: 0.02, b: 0.059999965, a: 1}
+    - _SunColor: {r: 2, g: 1.8, b: 1.3, a: 1}
+    - _TwilightHorizonColor: {r: 1, g: 0.43999997, b: 0.13999996, a: 1}
+    - _TwilightSunColor: {r: 2.2, g: 0.85, b: 0.3, a: 1}
+    - _TwilightZenithColor: {r: 0.35999998, g: 0.21999997, b: 0.33999997, a: 1}
     - _UpVector: {r: 0, g: 1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
