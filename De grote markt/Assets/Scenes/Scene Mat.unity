@@ -432,7 +432,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2349990843644336014, guid: 0cbbdbc5ade0dd845a6e286f809d9472, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -40
       objectReference: {fileID: 0}
     - target: {fileID: 2349990843644336014, guid: 0cbbdbc5ade0dd845a6e286f809d9472, type: 3}
       propertyPath: m_LocalPosition.y
@@ -473,10 +473,6 @@ PrefabInstance:
     - target: {fileID: 3159003096150379828, guid: 0cbbdbc5ade0dd845a6e286f809d9472, type: 3}
       propertyPath: m_Name
       value: grote kerk
-      objectReference: {fileID: 0}
-    - target: {fileID: 6071374454264286080, guid: 0cbbdbc5ade0dd845a6e286f809d9472, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -40
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
