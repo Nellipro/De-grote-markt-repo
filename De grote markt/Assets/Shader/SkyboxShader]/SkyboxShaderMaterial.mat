@@ -31,7 +31,7 @@ Material:
     - _SunHaloSharpness: 80
     - _SunOrbitYaw: 146
     - _SunSize: 0.05
-    - _TimeOfDay: 0.45324075
+    - _TimeOfDay: 0.4602662
     m_Colors:
     - _DayGroundColor: {r: 0.17999998, g: 0.21999997, b: 0.27999997, a: 1}
     - _DayHorizonColor: {r: 0.56, g: 0.8, b: 0.97999996, a: 1}
