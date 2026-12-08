@@ -119,67 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &301697554
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.38907886
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.000000005018343
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 1.1446016
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7630346028810109848, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_Name
-      value: vlag met animatie  (1)
-      objectReference: {fileID: 0}
-    - target: {fileID: 7982442389011956771, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
 --- !u!1 &800448347
 GameObject:
   m_ObjectHideFlags: 0
@@ -444,7 +383,7 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!1001 &3119300160090273768
+--- !u!1001 &2817359224477624004
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -452,64 +391,59 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4983960752877859380, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7280054335927188974, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7630346028810109848, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+    - target: {fileID: 7947765325167798100, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
       propertyPath: m_Name
-      value: 'vlag met animatie '
-      objectReference: {fileID: 0}
-    - target: {fileID: 7982442389011956771, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
-      propertyPath: m_Mesh
-      value: 
+      value: vlag met animatie  (2)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 80c8d7fae3411604f81b2c1e4ec8c7e0, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 8e9fe0b1c6a87b740962b68ac9abf13d, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1225670146}
   - {fileID: 800448349}
-  - {fileID: 3119300160090273768}
-  - {fileID: 301697554}
+  - {fileID: 2817359224477624004}
