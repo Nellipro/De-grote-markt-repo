@@ -21,10 +21,17 @@ public class RealWeatherToVFX : MonoBehaviour
     [SerializeField] private Light directionalLight;
     [Tooltip("Updates the Directional Light rotation using current time and location")]
     [SerializeField] private bool updateSunRotation = true;
+    [Tooltip("Minimum angle change (in degrees) required before updating target sun rotation")]
+    [SerializeField] private float minSunAngleChangeDeg = 0.05f;
     [Tooltip("Optional minimum pitch angle when sun is below horizon (e.g. -10 for night)")]
     [SerializeField] private float nightLightPitch = -10f;
-    [Tooltip("Smoothly interpolate light rotation instead of snapping")]
+    [Tooltip("Smoothly interpolate light rotation instead of snapping (0 = snap immediately)")]
     [SerializeField] private float sunRotationSmoothSpeed = 5f;
+
+    [Header("Material Time Of Day")]
+    [SerializeField] private Material targetMaterial;
+    [SerializeField] private string timeOfDayProperty = "_TimeOfDay";
+    [SerializeField] private bool updateMaterialTimeOfDay = true;
 
     [Header("Optional VFX Property Names")]
     [SerializeField] private string rainAmountProperty = "RainAmount 2";
@@ -64,6 +71,9 @@ public class RealWeatherToVFX : MonoBehaviour
 
     private Quaternion targetSunRotation;
     private bool hasTargetSunRotation;
+    private bool hasAppliedSunAngle;
+    private float lastAppliedPitch;
+    private float lastAppliedYaw;
 
     private void Awake()
     {
@@ -98,6 +108,7 @@ public class RealWeatherToVFX : MonoBehaviour
 
     private void OnEnable()
     {
+        hasAppliedSunAngle = false;
         UpdateSunDirection(snapImmediate: true);
 
         if (overrideWeather)
@@ -122,7 +133,7 @@ public class RealWeatherToVFX : MonoBehaviour
             return;
         }
 
-        if (sunRotationSmoothSpeed <= 0f)
+        if (sunRotationSmoothSpeed <= 0f || Quaternion.Angle(directionalLight.transform.rotation, targetSunRotation) < 0.01f)
         {
             directionalLight.transform.rotation = targetSunRotation;
         }
@@ -138,8 +149,11 @@ public class RealWeatherToVFX : MonoBehaviour
 
     private void OnValidate()
     {
+        minSunAngleChangeDeg = Mathf.Max(0.001f, minSunAngleChangeDeg);
+
         if (Application.isPlaying)
         {
+            hasAppliedSunAngle = false;
             UpdateSunDirection(snapImmediate: true);
             if (overrideWeather)
             {
@@ -151,6 +165,7 @@ public class RealWeatherToVFX : MonoBehaviour
     [ContextMenu("Apply Test Override Now")]
     public void ApplyOverrideWeather()
     {
+        hasAppliedSunAngle = false;
         UpdateSunDirection(snapImmediate: true);
 
         string code =
@@ -199,8 +214,6 @@ public class RealWeatherToVFX : MonoBehaviour
 
     public IEnumerator FetchAndApplyWeather()
     {
-        UpdateSunDirection(snapImmediate: false);
-
         if (overrideWeather)
         {
             ApplyOverrideWeather();
@@ -269,6 +282,24 @@ public class RealWeatherToVFX : MonoBehaviour
 
     private void UpdateSunDirection(bool snapImmediate)
     {
+        DateTime utcNow = DateTime.UtcNow;
+        double localOffsetHours = longitude / 15.0;
+
+        double hoursForShader;
+        if (overrideWeather && overrideTimeOfDay)
+        {
+            hoursForShader = testHourOfDay;
+            double utcHour = testHourOfDay - localOffsetHours;
+            utcNow = DateTime.UtcNow.Date.AddHours(utcHour);
+        }
+        else
+        {
+            DateTime approxLocal = utcNow.AddHours(localOffsetHours);
+            hoursForShader = approxLocal.Hour + approxLocal.Minute / 60.0 + approxLocal.Second / 3600.0;
+        }
+
+        UpdateMaterialTimeOfDay(hoursForShader);
+
         if (!updateSunRotation)
         {
             return;
@@ -280,18 +311,26 @@ public class RealWeatherToVFX : MonoBehaviour
             return;
         }
 
-        DateTime utcNow = DateTime.UtcNow;
-        if (overrideWeather && overrideTimeOfDay)
-        {
-            double localOffsetHours = longitude / 15.0;
-            double utcHour = testHourOfDay - localOffsetHours;
-            utcNow = DateTime.UtcNow.Date.AddHours(utcHour);
-        }
-
         CalculateSunAngles(latitude, longitude, utcNow, out float elevationDeg, out float azimuthDeg);
 
         float pitch = elevationDeg >= 0f ? elevationDeg : nightLightPitch;
-        float yaw = azimuthDeg + 180f;
+        float yaw = Mathf.Repeat(azimuthDeg + 180f, 360f);
+
+        float pitchDelta = Mathf.Abs(Mathf.DeltaAngle(lastAppliedPitch, pitch));
+        float yawDelta = Mathf.Abs(Mathf.DeltaAngle(lastAppliedYaw, yaw));
+
+        if (hasAppliedSunAngle && pitchDelta < minSunAngleChangeDeg && yawDelta < minSunAngleChangeDeg)
+        {
+            if (snapImmediate && hasTargetSunRotation)
+            {
+                directionalLight.transform.rotation = targetSunRotation;
+            }
+            return;
+        }
+
+        lastAppliedPitch = pitch;
+        lastAppliedYaw = yaw;
+        hasAppliedSunAngle = true;
 
         targetSunRotation = Quaternion.Euler(pitch, yaw, 0f);
         hasTargetSunRotation = true;
@@ -302,6 +341,39 @@ public class RealWeatherToVFX : MonoBehaviour
         }
 
         LogInfo($"Sun position -> Elevation: {elevationDeg:F1} deg, Azimuth: {azimuthDeg:F1} deg | Light Euler: ({pitch:F1}, {yaw:F1}, 0.0)");
+    }
+
+    private void UpdateMaterialTimeOfDay(double hours24)
+    {
+        if (!updateMaterialTimeOfDay)
+        {
+            return;
+        }
+
+        if (targetMaterial == null)
+        {
+            LogWarn("Target Material slot is not assigned for _TimeOfDay.");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(timeOfDayProperty))
+        {
+            LogWarn("Time Of Day property name is empty.");
+            return;
+        }
+
+        if (!targetMaterial.HasFloat(timeOfDayProperty))
+        {
+            LogWarn($"Material '{targetMaterial.name}' has no float property named '{timeOfDayProperty}'.");
+            return;
+        }
+
+        // Map 0..24h -> 0..1 (0 = 12:00 AM, 0.5 = 12:00 PM, ~0.9993 = 11:59 PM)
+        double wrappedHours = ((hours24 % 24.0) + 24.0) % 24.0;
+        float normalizedTime = Mathf.Clamp01((float)(wrappedHours / 24.0));
+
+        targetMaterial.SetFloat(timeOfDayProperty, normalizedTime);
+        LogInfo($"Material '{targetMaterial.name}' set float '{timeOfDayProperty}' = {normalizedTime:F4} (from {wrappedHours:F2}h)");
     }
 
     private static void CalculateSunAngles(double latDeg, double lonDeg, DateTime utcTime, out float elevationDeg, out float azimuthDeg)
