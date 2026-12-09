@@ -42,7 +42,7 @@ Material:
         m_Scale: {x: 50, y: 50}
         m_Offset: {x: 0, y: 0}
     - _SecondTileNoiseMap:
-        m_Texture: {fileID: 2800000, guid: f4652e7e34feb3c7c8d6dc7298f75a4a, type: 3}
+        m_Texture: {fileID: 2800000, guid: 5d061cb7d24b9e36b90de4a1f8668379, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SnowBumpMap:
@@ -90,7 +90,8 @@ Material:
     - _SparkleScale: 35
     - _SparkleSize: 0.069
     - _SparkleThreshold: 0.283
-    - _TileBlendSharpness: 0.01
+    - _TileBlendSharpness: 0.24
+    - _UVRotation: 0
     - _UseMeshUV: 1
     - _UsePileNoise: 1
     - _WaterAmount: 0

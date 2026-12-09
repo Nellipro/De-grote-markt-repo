@@ -7,6 +7,7 @@ Shader "Custom/VR_Reflective_Tile_Water"
         _SecondBaseMap ("Second Base Tile Map", 2D) = "white" {}
         _SecondTileNoiseMap ("Second Tile Noise Map", 2D) = "gray" {}
         _TileBlendSharpness ("Second Tile Blend Sharpness", Range(0.01, 1.0)) = 0.2
+        _UVRotation ("Tile & Effect Rotation (Degrees)", Range(0.0, 360.0)) = 0.0
 
         [Header(Water and Reflections)]
         _WaterNoiseMap ("Water Location Noise", 2D) = "gray" {}
@@ -59,6 +60,7 @@ Shader "Custom/VR_Reflective_Tile_Water"
             "RenderType" = "Opaque" 
             "RenderPipeline" = "UniversalPipeline" 
             "Queue" = "Geometry"
+            "TerrainCompatible" = "True"
         }
 
         HLSLINCLUDE
@@ -70,16 +72,13 @@ Shader "Custom/VR_Reflective_Tile_Water"
         TEXTURE2D(_SecondBaseMap);
         TEXTURE2D(_SecondTileNoiseMap);
         TEXTURE2D(_WaterNoiseMap);
-        // [CHANGED]: Added dedicated sampler so _WaterNoiseMap has a valid paired sampler in the vertex stage
         SAMPLER(sampler_WaterNoiseMap);
 
         TEXTURE2D(_SnowMap);
         TEXTURE2D(_SnowBumpMap);
         TEXTURE2D(_SnowNoiseMap);
-        // [CHANGED]: Added dedicated sampler so _SnowNoiseMap has a valid paired sampler in the vertex stage
         SAMPLER(sampler_SnowNoiseMap);
         TEXTURE2D(_SnowPileNoiseMap);
-        // [CHANGED]: Added dedicated sampler so _SnowPileNoiseMap has a valid paired sampler in the vertex stage
         SAMPLER(sampler_SnowPileNoiseMap);
 
         CBUFFER_START(UnityPerMaterial)
@@ -91,6 +90,7 @@ Shader "Custom/VR_Reflective_Tile_Water"
             float4 _SnowNoiseMap_ST;
             float4 _SnowPileNoiseMap_ST;
             half _TileBlendSharpness;
+            float _UVRotation;
             half _WaterAmount;
             half _WaterEdgeSoftness;
             half _WetPathBrightness;
@@ -118,7 +118,20 @@ Shader "Custom/VR_Reflective_Tile_Water"
             float _FogTransitionDistance;
         CBUFFER_END
 
-        float EvaluateSnowPileHeight(float2 uv, half upwardNormalY)
+        float2 RotateUV(float2 uv, float degrees)
+        {
+            float rad = radians(degrees);
+            float s = sin(rad);
+            float c = cos(rad);
+            float2 centered = uv - 0.5;
+            float2 rotated = float2(
+                centered.x * c - centered.y * s,
+                centered.x * s + centered.y * c
+            );
+            return rotated + 0.5;
+        }
+
+        float EvaluateSnowPileHeight(float2 rotatedUV, half upwardNormalY)
         {
             if (_SnowAmount <= 0.0001h || _SnowMaxHeight <= 0.0001h)
                 return 0.0;
@@ -126,22 +139,19 @@ Shader "Custom/VR_Reflective_Tile_Water"
             half clampedWater = saturate(_WaterAmount);
             half curvedWater = clampedWater * clampedWater;
             half waterThreshold = lerp(1.0h + _WaterEdgeSoftness, -_WaterEdgeSoftness, curvedWater);
-            // [CHANGED]: Replaced sampler_BaseMap with sampler_WaterNoiseMap
-            half waterNoise = SAMPLE_TEXTURE2D_LOD(_WaterNoiseMap, sampler_WaterNoiseMap, TRANSFORM_TEX(uv, _WaterNoiseMap), 0).r;
+            half waterNoise = SAMPLE_TEXTURE2D_LOD(_WaterNoiseMap, sampler_WaterNoiseMap, TRANSFORM_TEX(rotatedUV, _WaterNoiseMap), 0).r;
             half waterMask = smoothstep(waterThreshold - _WaterEdgeSoftness, waterThreshold + _WaterEdgeSoftness, waterNoise) * step(0.0001h, clampedWater);
 
             half clampedSnow = saturate(_SnowAmount);
             half curvedSnow = clampedSnow * clampedSnow;
             half snowThreshold = lerp(1.0h + _SnowEdgeSoftness, -_SnowEdgeSoftness, curvedSnow);
-            // [CHANGED]: Replaced sampler_BaseMap with sampler_SnowNoiseMap
-            half snowNoise = SAMPLE_TEXTURE2D_LOD(_SnowNoiseMap, sampler_SnowNoiseMap, TRANSFORM_TEX(uv, _SnowNoiseMap), 0).r;
+            half snowNoise = SAMPLE_TEXTURE2D_LOD(_SnowNoiseMap, sampler_SnowNoiseMap, TRANSFORM_TEX(rotatedUV, _SnowNoiseMap), 0).r;
             half snowMask = smoothstep(snowThreshold - _SnowEdgeSoftness, snowThreshold + _SnowEdgeSoftness, snowNoise) * step(0.0001h, clampedSnow);
             snowMask *= saturate(upwardNormalY);
             snowMask *= saturate(1.0h - waterMask * _WaterMeltsSnow);
 
             #if defined(_USE_PILE_NOISE)
-                // [CHANGED]: Replaced sampler_BaseMap with sampler_SnowPileNoiseMap
-                half pileNoise = SAMPLE_TEXTURE2D_LOD(_SnowPileNoiseMap, sampler_SnowPileNoiseMap, TRANSFORM_TEX(uv, _SnowPileNoiseMap), 0).r;
+                half pileNoise = SAMPLE_TEXTURE2D_LOD(_SnowPileNoiseMap, sampler_SnowPileNoiseMap, TRANSFORM_TEX(rotatedUV, _SnowPileNoiseMap), 0).r;
             #else
                 half pileNoise = snowNoise;
             #endif
@@ -161,7 +171,11 @@ Shader "Custom/VR_Reflective_Tile_Water"
             #pragma fragment frag
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
+            #pragma multi_compile _ SHADOWS_SHADOWMASK
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #pragma shader_feature_local _USE_PILE_NOISE
@@ -243,7 +257,6 @@ Shader "Custom/VR_Reflective_Tile_Water"
                         if (distSq > sizeSq)
                             continue;
 
-                        // [CHANGED]: Use matching sampler_WaterNoiseMap
                         half spawnNoise = SAMPLE_TEXTURE2D_LOD(_WaterNoiseMap, sampler_WaterNoiseMap, TRANSFORM_TEX(dropUV, _WaterNoiseMap), 0).r;
                         if (spawnNoise < waterThreshold)
                             continue;
@@ -264,6 +277,12 @@ Shader "Custom/VR_Reflective_Tile_Water"
                     }
                 }
 
+                half offsetLenSq = dot(totalOffset, totalOffset);
+                if (offsetLenSq > 0.36h)
+                {
+                    totalOffset *= 0.6h * rsqrt(offsetLenSq);
+                }
+
                 return normalize(half3(totalOffset.x, totalOffset.y, 1.0h));
             }
 
@@ -276,36 +295,59 @@ Shader "Custom/VR_Reflective_Tile_Water"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
                 float3 posOS = input.positionOS.xyz;
-                VertexNormalInputs baseNormalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);
-                half upwardY = (half)baseNormalInput.normalWS.y;
+                float3 normalWS_raw = TransformObjectToWorldNormal(input.normalOS);
+                half upwardY = (half)normalWS_raw.y;
 
-                float pileHeight = EvaluateSnowPileHeight(input.uv, upwardY);
+                // Generate valid tangent if mesh is a Unity Terrain (which lacks vertex tangents)
+                float3 tangentWS_raw;
+                float tangentSign = 1.0;
+                if (dot(input.tangentOS.xyz, input.tangentOS.xyz) < 0.0001)
+                {
+                    float3 refAxis = abs(normalWS_raw.z) < 0.999 ? float3(0.0, 0.0, 1.0) : float3(1.0, 0.0, 0.0);
+                    tangentWS_raw = normalize(cross(refAxis, normalWS_raw));
+                }
+                else
+                {
+                    tangentWS_raw = TransformObjectToWorldDir(input.tangentOS.xyz);
+                    tangentSign = input.tangentOS.w;
+                }
+
+                // Rotate tangent vector around surface normal so normal maps follow _UVRotation
+                float3 bitangentWS_raw = cross(normalWS_raw, tangentWS_raw) * tangentSign;
+                float rad = radians(_UVRotation);
+                float s = sin(rad);
+                float c = cos(rad);
+                float3 rotatedTangentWS = normalize(tangentWS_raw * c - bitangentWS_raw * s);
+                float3 rotatedBitangentWS = cross(normalWS_raw, rotatedTangentWS) * tangentSign;
+
+                float2 rotatedUV = RotateUV(input.uv, _UVRotation);
+                float pileHeight = EvaluateSnowPileHeight(rotatedUV, upwardY);
                 posOS += input.normalOS * pileHeight;
 
                 VertexPositionInputs vertexInput = GetVertexPositionInputs(posOS);
 
-                half3 displacedNormalWS = (half3)baseNormalInput.normalWS;
+                half3 displacedNormalWS = (half3)normalWS_raw;
                 if (pileHeight > 0.00001 && _PileNormalStrength > 0.001h)
                 {
                     float uvStep = 0.005;
-                    float heightU = EvaluateSnowPileHeight(input.uv + float2(uvStep, 0.0), upwardY);
-                    float heightV = EvaluateSnowPileHeight(input.uv + float2(0.0, uvStep), upwardY);
+                    float heightU = EvaluateSnowPileHeight(rotatedUV + float2(uvStep, 0.0), upwardY);
+                    float heightV = EvaluateSnowPileHeight(rotatedUV + float2(0.0, uvStep), upwardY);
 
                     half dU = (half)((pileHeight - heightU) / uvStep) * _PileNormalStrength * 0.05h;
                     half dV = (half)((pileHeight - heightV) / uvStep) * _PileNormalStrength * 0.05h;
                     half3 moundNormalTS = normalize(half3(dU, dV, 1.0h));
 
-                    half3 tWS = (half3)baseNormalInput.tangentWS;
-                    half3 nWS = (half3)baseNormalInput.normalWS;
-                    half3 bWS = cross(nWS, tWS) * (half)input.tangentOS.w;
+                    half3 tWS = (half3)rotatedTangentWS;
+                    half3 bWS = (half3)rotatedBitangentWS;
+                    half3 nWS = (half3)normalWS_raw;
                     displacedNormalWS = normalize(mul(moundNormalTS, half3x3(tWS, bWS, nWS)));
                 }
 
                 output.positionCS = vertexInput.positionCS;
                 output.positionWS = vertexInput.positionWS;
                 output.normalWS = displacedNormalWS;
-                output.tangentWS = half4((half3)baseNormalInput.tangentWS, (half)input.tangentOS.w);
-                output.uv = input.uv;
+                output.tangentWS = half4((half3)rotatedTangentWS, (half)tangentSign);
+                output.uv = rotatedUV;
                 output.fogAndUpward = half2((half)ComputeFogFactor(vertexInput.positionCS.z), upwardY);
 
                 return output;
@@ -330,7 +372,6 @@ Shader "Custom/VR_Reflective_Tile_Water"
 
                 // 2. Calibrated Water Mask
                 float2 uvWaterNoise = TRANSFORM_TEX(input.uv, _WaterNoiseMap);
-                // [CHANGED]: Use matching sampler_WaterNoiseMap
                 half waterNoise = SAMPLE_TEXTURE2D(_WaterNoiseMap, sampler_WaterNoiseMap, uvWaterNoise).r;
 
                 half clampedWater = saturate(_WaterAmount);
@@ -349,7 +390,6 @@ Shader "Custom/VR_Reflective_Tile_Water"
                 half clampedSnow = saturate(_SnowAmount);
                 half curvedSnow = clampedSnow * clampedSnow;
                 float2 uvSnowNoise = TRANSFORM_TEX(input.uv, _SnowNoiseMap);
-                // [CHANGED]: Use matching sampler_SnowNoiseMap
                 half snowNoise = SAMPLE_TEXTURE2D(_SnowNoiseMap, sampler_SnowNoiseMap, uvSnowNoise).r;
 
                 half snowThreshold = lerp(1.0h + _SnowEdgeSoftness, -_SnowEdgeSoftness, curvedSnow);
@@ -396,12 +436,26 @@ Shader "Custom/VR_Reflective_Tile_Water"
                     }
                 }
 
-                // 4. Lighting
+                // 4. Lighting & Shadows
+                half4 shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
-                Light mainLight = GetMainLight(shadowCoord);
+                Light mainLight = GetMainLight(shadowCoord, input.positionWS, shadowMask);
+                half mainShadow = (half)mainLight.shadowAttenuation;
                 half NdotL = saturate(dot(finalNormalWS, (half3)mainLight.direction));
                 half3 ambient = SampleSH(finalNormalWS);
-                half3 litBaseColor = surfaceAlbedo * (ambient + (half3)mainLight.color * (half)mainLight.shadowAttenuation * NdotL);
+                half3 directLighting = (half3)mainLight.color * mainShadow * NdotL;
+
+                #ifdef _ADDITIONAL_LIGHTS
+                    uint pixelLightCount = GetAdditionalLightsCount();
+                    for (uint lightIndex = 0u; lightIndex < pixelLightCount; ++lightIndex)
+                    {
+                        Light light = GetAdditionalLight(lightIndex, input.positionWS, shadowMask);
+                        half addNdotL = saturate(dot(finalNormalWS, (half3)light.direction));
+                        directLighting += (half3)light.color * ((half)light.distanceAttenuation * (half)light.shadowAttenuation * addNdotL);
+                    }
+                #endif
+
+                half3 litBaseColor = surfaceAlbedo * (ambient + directLighting);
 
                 // 4.5. Circular Micro-Facet Snow Glints
                 half3 viewDirWS = (half3)GetWorldSpaceNormalizeViewDir(input.positionWS);
@@ -424,7 +478,7 @@ Shader "Custom/VR_Reflective_Tile_Water"
                     half viewDist = (half)length(input.positionWS - _WorldSpaceCameraPos);
                     half distFade = 1.0h - smoothstep(1.5h, 10.0h, viewDist);
 
-                    half lightVisibility = lerp(0.2h, 1.0h, (half)mainLight.shadowAttenuation);
+                    half lightVisibility = lerp(0.2h, 1.0h, mainShadow);
                     half sparkle = pinpointMask * smoothstep(_SparkleThreshold, 1.0h, glintAlignment) * _SparkleIntensity * lightVisibility * distFade * snowMask;
 
                     half fresnel = pow(1.0h - saturate(dot(finalNormalWS, viewDirWS)), _RimPower);
@@ -433,7 +487,7 @@ Shader "Custom/VR_Reflective_Tile_Water"
                     litBaseColor += (sparkle + subsurfaceRim);
                 }
 
-                // 5. Environment Reflection (suppressed where snow covers water)
+                // 5. Shadow-Attenuated Environment Reflection (suppressed where snow covers water)
                 half3 finalColor = litBaseColor;
                 half finalReflectionFactor = waterMask * (1.0h - snowMask) * saturate(_ReflectionOpacity);
 
@@ -442,7 +496,8 @@ Shader "Custom/VR_Reflective_Tile_Water"
                 {
                     half3 reflectVector = reflect(-viewDirWS, finalNormalWS);
                     half3 envReflection = GlossyEnvironmentReflection(reflectVector, input.positionWS, 0.05h, 1.0h);
-                    finalColor = lerp(litBaseColor, envReflection, finalReflectionFactor);
+                    half reflectionShadow = lerp(0.25h, 1.0h, mainShadow);
+                    finalColor = lerp(litBaseColor, envReflection * reflectionShadow, finalReflectionFactor);
                 }
 
                 // 6. Player Distance Fog Circle
@@ -474,11 +529,13 @@ Shader "Custom/VR_Reflective_Tile_Water"
             #pragma vertex ShadowPassVertex
             #pragma fragment ShadowPassFragment
             #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma shader_feature_local _USE_PILE_NOISE
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
+            float3 _LightPosition;
 
             struct Attributes
             {
@@ -503,16 +560,77 @@ Shader "Custom/VR_Reflective_Tile_Water"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
-                float pileHeight = EvaluateSnowPileHeight(input.uv, (half)normalWS.y);
+                float2 rotatedUV = RotateUV(input.uv, _UVRotation);
+                float pileHeight = EvaluateSnowPileHeight(rotatedUV, (half)normalWS.y);
                 float3 displacedPosOS = input.positionOS.xyz + input.normalOS * pileHeight;
 
                 float3 positionWS = TransformObjectToWorld(displacedPosOS);
-                output.positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
+
+                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                    float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+                #else
+                    float3 lightDirectionWS = _LightDirection;
+                #endif
+
+                output.positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
                 return output;
             }
 
             half4 ShadowPassFragment(Varyings input) : SV_Target
             {
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex DepthOnlyVertex
+            #pragma fragment DepthOnlyFragment
+            #pragma multi_compile_instancing
+            #pragma shader_feature_local _USE_PILE_NOISE
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
+                float2 uv         : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            Varyings DepthOnlyVertex(Attributes input)
+            {
+                Varyings output = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, output);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+                float2 rotatedUV = RotateUV(input.uv, _UVRotation);
+                float pileHeight = EvaluateSnowPileHeight(rotatedUV, (half)normalWS.y);
+                float3 displacedPosOS = input.positionOS.xyz + input.normalOS * pileHeight;
+
+                output.positionCS = TransformObjectToHClip(TransformObjectToWorld(displacedPosOS));
+                return output;
+            }
+
+            half4 DepthOnlyFragment(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 return 0;
             }
             ENDHLSL
