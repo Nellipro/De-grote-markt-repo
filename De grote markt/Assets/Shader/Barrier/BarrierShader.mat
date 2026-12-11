@@ -55,11 +55,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Base_Opacity: 0.133
     - _QueueControl: 0
     - _QueueOffset: 0
     - _XRMotionVectorsPass: 1
     - _ofst: 0
-    - _see_through_distance: 1
+    - _see_through_distance: 27
     - _sethu_distence: 500
     - _tiling: 100
     m_Colors:
