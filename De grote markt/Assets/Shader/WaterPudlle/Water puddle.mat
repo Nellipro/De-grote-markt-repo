@@ -91,7 +91,7 @@ Material:
     - _SparkleSize: 0.069
     - _SparkleThreshold: 0.283
     - _TileBlendSharpness: 0.24
-    - _UVRotation: 0
+    - _UVRotation: 90
     - _UseMeshUV: 1
     - _UsePileNoise: 1
     - _WaterAmount: 0
